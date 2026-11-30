@@ -19,7 +19,7 @@ const API_URL = "https://6af72925e844c7ff741c22d2.mockapi.io/github/candidates";
 
 async function saveCandidate(data) {
 
-    // Vérifier les candidats déjà enregistrés
+    // verifier les candidats already existe
     const checkResponse = await fetch(API_URL);
 
     if (!checkResponse.ok) {
@@ -28,7 +28,7 @@ async function saveCandidate(data) {
 
     const candidates = await checkResponse.json();
 
-    // Vérifier si le username existe déjà
+    // verifier si le username already saved
     const alreadySaved = candidates.some(function(candidate) {
         return candidate.username.toLowerCase() === data.login.toLowerCase();
     });

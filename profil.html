@@ -10,8 +10,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     <script src="card.js" defer></script>
-    <script src="search.js" defer></script>
-    <script src="repos.js" defer></script>
+    <script src="search.js" type="module"></script>
+    <script src="repos.js" type="module"></script>
 </head>
 
 <body class="min-h-screen bg-gradient-to-br from-[#030303] via-[#001A08] to-[#00FF41] text-white flex flex-col">
@@ -110,6 +110,24 @@
             <p class="text-white/50 mb-6">
                 Explore GitHub repositories
             </p>
+
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                <input
+                    type="text"
+                    id="repo-search"
+                    placeholder="Search repository..."
+                    class="w-full rounded-xl border border-white/20 bg-black/30 p-3 text-white outline-none focus:border-[#00FF41]"
+                >
+
+                <select
+                    id="language-filter"
+                    class="w-full rounded-xl border border-white/20 bg-black/30 p-3 text-white outline-none focus:border-[#00FF41]"
+                >
+                    <option value="">All languages</option>
+                </select>
+
+            </div>
 
             <div id="repos-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <p class="text-white/50">Loading repositories...</p>

@@ -83,6 +83,96 @@
 
         </section>
 
+        <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+
+            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl border border-white/20 bg-[#030303] p-6 shadow-2xl">
+
+                <h2 id="modalTitle" class="mb-6 text-2xl font-bold">
+                    Modifier le candidat
+                </h2>
+
+                <form id="editForm">
+
+
+                    <label for="editStatus" class="mb-2 block text-white/70">
+                        Status
+                    </label>
+
+                    <select id="editStatus" class="mb-5 w-full rounded-xl border border-white/20 bg-[#030303] p-3 text-white">
+
+                        <option value="À contacter">À contacter</option>
+                        <option value="Entretien">Entretien</option>
+                        <option value="Retenu">Retenu</option>
+                        <option value="Refusé">Refusé</option>
+
+                    </select>
+
+
+
+                    <p class="mb-2 text-white/70">
+                        Note (1 à 5)
+                    </p>
+
+                    <div id="stars" class="mb-5 flex gap-2">
+
+                        <button type="button" data-rating="1" aria-label="1 étoile"
+                            class="text-3xl text-white/30 transition hover:scale-110">
+                            ★
+                        </button>
+
+                        <button type="button" data-rating="2" aria-label="2 étoiles"
+                            class="text-3xl text-white/30 transition hover:scale-110">
+                            ★
+                        </button>
+
+                        <button type="button" data-rating="3" aria-label="3 étoiles"
+                            class="text-3xl text-white/30 transition hover:scale-110">
+                            ★
+                        </button>
+
+                        <button type="button" data-rating="4" aria-label="4 étoiles"
+                            class="text-3xl text-white/30 transition hover:scale-110">
+                            ★
+                        </button>
+
+                        <button type="button" data-rating="5" aria-label="5 étoiles"
+                            class="text-3xl text-white/30 transition hover:scale-110">
+                            ★
+                        </button>
+
+                    </div>
+
+
+
+                    <label for="editComment" class="mb-2 block text-white/70">
+                        Commentaire
+                    </label>
+
+                    <textarea id="editComment" rows="4" placeholder="Ajouter un commentaire..."
+                        class="mb-6 w-full rounded-xl border border-white/20 bg-white/10 p-3 text-white"></textarea>
+
+
+
+                    <div class="flex gap-3">
+
+                        <button id="cancelEdit" type="button"
+                            class="w-1/2 rounded-full border border-white/20 p-3 text-white transition hover:bg-white/10">
+                            Cancel
+                        </button>
+
+                        <button id="saveEdit" type="submit"
+                            class="w-1/2 rounded-full bg-[#00FF41] p-3 font-bold text-black transition hover:scale-105">
+                            Submit
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
     </main>
 
 </body>
