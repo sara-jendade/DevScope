@@ -56,7 +56,6 @@ document.querySelector('').addEventListener('click', async () => {
         }
     }
 
-    // Affichage avec textContent
     fullName.textContent = profile.name;
     postsList.innerHTML = '';
     for (const post of profile.posts) {

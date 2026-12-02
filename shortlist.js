@@ -1,72 +1,172 @@
 const API_URL = "https://6af72925e844c7ff741c22d2.mockapi.io/github/candidates";
 
-const candidates = document.getElementById("candidates");
+const shortlist = document.getElementById("shortlist");
+const modal = document.getElementById("modal");
+const editForm = document.getElementById("edit-form");
+const editStatus = document.getElementById("edit-status");
+const editComment = document.getElementById("edit-comment");
+const stars = document.querySelectorAll(".star");
+const cancel = document.getElementById("cancel");
+const closeModal = document.getElementById("close-modal");
 
+let currentCandidate = null;
+let rating = 0;
 
 async function getCandidates() {
+    try {
+        const response = await fetch(API_URL);
 
-    const response = await fetch(API_URL);
+        if (!response.ok) {
+            throw new Error("Failed to fetch candidates");
+        }
 
-    const data = await response.json();
+        const candidates = await response.json();
 
-    candidates.innerHTML = "";
+        shortlist.innerHTML = "";
 
-    if (data.length === 0) {
-        candidates.textContent = "Your Short List is empty";
-        return;
-    }
+        candidates.forEach(candidate => {
+            const card = document.createElement("div");
+            card.className = "candidate-card";
 
-    data.forEach(function(candidate) {
+            card.innerHTML = `
+                <img src="${candidate.avatar}" alt="${candidate.name}">
+                <h3>${candidate.name}</h3>
+                <p>${candidate.username}</p>
+                <p>${candidate.bio || "No bio available"}</p>
+                <p>Status: ${candidate.status || "À contacter"}</p>
+                <p>Rating: ${candidate.rating || 0}/5</p>
+                <p>${candidate.comment || ""}</p>
+                <a href="${candidate.profile}" target="_blank">GitHub Profile</a>
+                <button class="delete">Supprimer</button>
+                <button class="modify">Modifier</button>
+            `;
 
-        const card = document.createElement("div");
+            shortlist.appendChild(card);
 
-        card.className = "rounded-3xl border border-white/20 bg-black/40 p-6 shadow-xl";
+            const delet = card.querySelector(".delete");
+            const modif = card.querySelector(".modify");
 
-        const avatar = document.createElement("img");
-        avatar.src = candidate.avatar_url;
-        avatar.className = "size-20 rounded-full border-2 border-[#00FF41]";
-        avatar.alt = "GitHub avatar";
+            delet.addEventListener("click", async function() {
+                const confirmation = confirm("Are you sure you want to delete this candidate?");
 
-        const name = document.createElement("h2");
-        name.textContent = candidate.name;
-        name.className = "mt-4 text-xl font-bold";
+                if (!confirmation) return;
 
-        const username = document.createElement("p");
-        username.textContent = candidate.username;
-        username.className = "text-[#00FF41]";
+                delet.disabled = true;
+                delet.textContent = "Deleting...";
 
-        const bio = document.createElement("p");
-        bio.textContent = candidate.bio || "No bio available";
-        bio.className = "mt-2 text-white/60";
+                try {
+                    const response = await fetch(`${API_URL}/${candidate.id}`, {
+                        method: "DELETE"
+                    });
 
-        const link = document.createElement("a");
-        link.href = candidate.html_url;
-        link.target = "_blank";
-        link.textContent = "View GitHub Profile";
-        link.className = "mt-4 block rounded-full bg-[#00FF41] p-3 text-center font-bold text-black";
+                    if (!response.ok) {
+                        if (response.status === 404) throw new Error("Candidate not found");
+                        throw new Error("Failed to delete candidate");
+                    }
 
-        const delet = document.createElement("button");
-        delet.textContent = "Delete";
+                    getCandidates();
 
-        delet.className = "mt-3 w-full rounded-full border border-[#00FF41]/40 bg-gradient-to-br from-[#030303] via-[#001A08] to-[#00FF41] p-3 font-bold text-white shadow-[0_0_20px_rgba(0,255,65,0.15)] transition hover:scale-105 hover:shadow-[0_0_25px_rgba(0,255,65,0.3)]";
-
-        delet.addEventListener("click", async function() {
-
-            const response = await fetch(`${API_URL}/${candidate.id}`, {
-                method: "DELETE"
+                } catch (error) {
+                    alert(error.message);
+                    delet.disabled = false;
+                    delet.textContent = "Supprimer";
+                }
             });
 
-            if (response.ok) {
-                getCandidates();
-            }
-
+            modif.addEventListener("click", function() {
+                updateCandidate(candidate);
+            });
         });
 
-        card.append(avatar, name, username, bio, link, delet);
+    } catch (error) {
+        console.error(error);
+        shortlist.innerHTML = "Failed to load candidates.";
+    }
+}
 
-        candidates.appendChild(card);
+function updateCandidate(candidate) {
+    currentCandidate = candidate;
+
+    editStatus.value = candidate.status || "À contacter";
+    editComment.value = candidate.comment || "";
+    rating = Number(candidate.rating) || 0;
+
+    displayStars();
+
+    modal.classList.remove("hidden");
+}
+
+function displayStars() {
+    stars.forEach(star => {
+        const starRating = Number(star.dataset.rating);
+
+        if (starRating <= rating) {
+            star.classList.add("active");
+        } else {
+            star.classList.remove("active");
+        }
     });
 }
 
+stars.forEach(star => {
+    star.addEventListener("click", function() {
+        rating = Number(star.dataset.rating);
+        displayStars();
+    });
+});
+
+function closeEditModal() {
+    modal.classList.add("hidden");
+}
+
+cancel.addEventListener("click", closeEditModal);
+closeModal.addEventListener("click", closeEditModal);
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeEditModal();
+    }
+});
+
+editForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentCandidate) return;
+
+    const updatedCandidate = {
+        status: editStatus.value,
+        rating: rating,
+        comment: editComment.value
+    };
+
+    const save = editForm.querySelector("button[type='submit']");
+
+    save.disabled = true;
+    save.textContent = "Saving...";
+
+    try {
+        const response = await fetch(`${API_URL}/${currentCandidate.id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedCandidate)
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to update candidate");
+        }
+
+        closeEditModal();
+        getCandidates();
+
+    } catch (error) {
+        alert(error.message);
+
+    } finally {
+        save.disabled = false;
+        save.textContent = "Save";
+    }
+});
 
 getCandidates();
